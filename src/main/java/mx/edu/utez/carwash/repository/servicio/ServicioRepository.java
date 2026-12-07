@@ -19,4 +19,7 @@ public interface ServicioRepository extends JpaRepository<Servicio, Long> {
     Optional<Servicio> findFirstByOrderByIdDesc();
 
     long countByTarjeta(Tarjeta tarjeta);
+
+    @Query("select p.nombre, count(s), coalesce(sum(s.precio), 0.0) from Paquete p left join Servicio s on s.paquete = p group by p.id, p.nombre order by count(s) desc, p.nombre asc")
+    List<Object[]> resumenPorPaquete();
 }

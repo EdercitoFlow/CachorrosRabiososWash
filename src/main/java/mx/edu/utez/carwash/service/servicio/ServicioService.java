@@ -3,6 +3,7 @@ package mx.edu.utez.carwash.service.servicio;
 import mx.edu.utez.carwash.dto.servicio.RequestVentaDTO;
 import mx.edu.utez.carwash.dto.servicio.ResponseHistorialTarjetaDTO;
 import mx.edu.utez.carwash.dto.servicio.ResponseServicioDTO;
+import mx.edu.utez.carwash.dto.servicio.ResponseVentasPaqueteDTO;
 import mx.edu.utez.carwash.exception.customExceptions.CustomNotFoundException;
 import mx.edu.utez.carwash.exception.customExceptions.CustomUnauthorizedException;
 import mx.edu.utez.carwash.model.paquete.Paquete;
@@ -101,6 +102,13 @@ public class ServicioService {
         ResponseServicioDTO respuesta = ResponseServicioDTO.from(ultimo);
         servicioRepository.delete(ultimo);
         return respuesta;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ResponseVentasPaqueteDTO> resumenPorPaquete() {
+        return servicioRepository.resumenPorPaquete().stream()
+                .map(f -> new ResponseVentasPaqueteDTO((String) f[0], ((Number) f[1]).longValue(), ((Number) f[2]).doubleValue()))
+                .toList();
     }
 
     private boolean esGratis(long totalServicios) {

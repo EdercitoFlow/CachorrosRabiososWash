@@ -15,7 +15,7 @@
         <span th:text="${usuarioLogueado}">usuario</span>
     </div>
     <nav class="nav-acciones">
-        <a th:href="@{/inicio}" class="btn-nav">Inicio</a>
+        <a th:href="@{/inicio}" class="btn-nav" th:unless="${rolLogueado == 'ADMIN'}">Inicio</a>
         <a th:href="@{/tema}" class="btn-nav" th:text="${tema == 'oscuro'} ? 'Modo claro' : 'Modo oscuro'">Modo oscuro</a>
         <a th:href="@{/logout}" class="btn-logout">Cerrar sesion <i class="bi bi-box-arrow-right"></i></a>
     </nav>

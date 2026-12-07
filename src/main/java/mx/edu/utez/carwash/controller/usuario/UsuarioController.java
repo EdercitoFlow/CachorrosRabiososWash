@@ -23,7 +23,7 @@ public class UsuarioController {
     @GetMapping("/")
     public String login(HttpSession session) {
         if (session.getAttribute("usuarioLogueado") != null) {
-            return "redirect:/inicio";
+            return "ADMIN".equals(session.getAttribute("rolLogueado")) ? "redirect:/admin/ventas" : "redirect:/inicio";
         }
         return "login";
     }
@@ -32,7 +32,8 @@ public class UsuarioController {
     public String entrar(@Valid RequestLoginDTO payload, HttpSession session) {
         ResponseUsuarioDTO usuario = usuarioService.login(payload);
         session.setAttribute("usuarioLogueado", usuario.getUsuario());
-        return "redirect:/inicio";
+        session.setAttribute("rolLogueado", usuario.getRol());
+        return "ADMIN".equals(usuario.getRol()) ? "redirect:/admin/ventas" : "redirect:/inicio";
     }
 
     @GetMapping("/registro")

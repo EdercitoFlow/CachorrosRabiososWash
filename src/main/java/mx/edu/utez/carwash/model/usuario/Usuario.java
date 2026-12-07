@@ -23,4 +23,10 @@ public class Usuario {
 
     @Column(name = "password", length = 255, nullable = false)
     private String password;
+
+    @Column(name = "rol", length = 20, nullable = false, columnDefinition = "varchar(20) default 'EMPLEADO'")
+    private String rol = "EMPLEADO";
+
+    @Column(name = "activo", nullable = false, columnDefinition = "boolean default true")
+    private Boolean activo = true;
 }

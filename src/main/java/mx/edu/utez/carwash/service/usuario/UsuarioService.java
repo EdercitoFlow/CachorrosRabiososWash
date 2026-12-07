@@ -4,12 +4,15 @@ import mx.edu.utez.carwash.dto.usuario.RequestLoginDTO;
 import mx.edu.utez.carwash.dto.usuario.RequestRegistroDTO;
 import mx.edu.utez.carwash.dto.usuario.ResponseUsuarioDTO;
 import mx.edu.utez.carwash.exception.customExceptions.CustomBadRequestException;
+import mx.edu.utez.carwash.exception.customExceptions.CustomNotFoundException;
 import mx.edu.utez.carwash.exception.customExceptions.CustomUnauthorizedException;
 import mx.edu.utez.carwash.model.usuario.Usuario;
 import mx.edu.utez.carwash.repository.usuario.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class UsuarioService {
@@ -46,6 +49,38 @@ public class UsuarioService {
             throw new CustomUnauthorizedException("Usuario o contrasena incorrectos");
         }
 
+        if (!Boolean.TRUE.equals(usuario.getActivo())) {
+            throw new CustomUnauthorizedException("Tu cuenta fue dada de baja");
+        }
+
         return ResponseUsuarioDTO.from(usuario);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ResponseUsuarioDTO> listarEmpleados() {
+        return usuarioRepository.findByRolOrderByUsuarioAsc("EMPLEADO").stream()
+                .map(ResponseUsuarioDTO::from)
+                .toList();
+    }
+
+    @Transactional
+    public void darDeBaja(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new CustomNotFoundException("Usuario no encontrado"));
+
+        if ("ADMIN".equals(usuario.getRol())) {
+            throw new CustomBadRequestException("No se puede dar de baja a un administrador");
+        }
+
+        usuario.setActivo(false);
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void reactivar(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new CustomNotFoundException("Usuario no encontrado"));
+        usuario.setActivo(true);
+        usuarioRepository.save(usuario);
     }
 }

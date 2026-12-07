@@ -19,6 +19,19 @@ public class SesionInterceptor implements HandlerInterceptor {
             return false;
         }
 
+        boolean esAdmin = "ADMIN".equals(session.getAttribute("rolLogueado"));
+        boolean rutaAdmin = request.getRequestURI().startsWith(request.getContextPath() + "/admin");
+
+        if (esAdmin && !rutaAdmin) {
+            response.sendRedirect(request.getContextPath() + "/admin/ventas");
+            return false;
+        }
+
+        if (!esAdmin && rutaAdmin) {
+            response.sendRedirect(request.getContextPath() + "/inicio");
+            return false;
+        }
+
         return true;
     }
 }

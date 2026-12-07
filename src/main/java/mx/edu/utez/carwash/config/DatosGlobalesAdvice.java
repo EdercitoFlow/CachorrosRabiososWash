@@ -22,4 +22,13 @@ public class DatosGlobalesAdvice {
         }
         return (String) session.getAttribute("usuarioLogueado");
     }
+
+    @ModelAttribute("rolLogueado")
+    public String rolLogueado(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return null;
+        }
+        return (String) session.getAttribute("rolLogueado");
+    }
 }
